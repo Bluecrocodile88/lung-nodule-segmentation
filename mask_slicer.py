@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import math
 from pathlib import Path
 
-input_folder = Path("output_masks_refined_test")
+input_folder = Path("output_masks_region_test")
 output_folder = Path("mask_slices")
 output_folder.mkdir(exist_ok=True)
 
@@ -18,6 +18,11 @@ for image_path in input_folder.glob("*.nii.gz"):
 
     cols = 6
     rows = math.ceil(len(slices) / cols)
+    if (rows == 0):
+        print("no mask")
+        
+        continue    
+
 
     fig, axes = plt.subplots(rows, cols, figsize=(4*cols, 4*rows))
     axes = np.array(axes).ravel()

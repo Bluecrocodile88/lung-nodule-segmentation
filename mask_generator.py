@@ -21,10 +21,10 @@ frangi_output_folder.mkdir(exist_ok=True)
 lung_segs_folder = "lung_segs"
 vessel_segs_folder = "vessel_segs"
 
-# lower = -200
-# upper = 150
+lower = -200
+upper = 150
 gg_lower = -700
-gg_upper = -150
+gg_upper = -400
 filenames = [image_path.name for image_path in input_folder.glob("*.nii.gz")]
 
 # for image_path in input_folder.glob("*.nii.gz"):
@@ -51,13 +51,13 @@ for filename in filenames:
         black_ridges=False
     )
   
-    vessel_mask = vesselness > 0.005
+    vessel_mask = vesselness > 0.18
 
 
 
     # Create np array mask
-    # mask_np = ((image_np >= lower) & (image_np <= upper) | (image_np >= gg_lower) & (image_np <= gg_upper)).astype(np.uint8)
-    mask_np = (image_np >= gg_lower) & (image_np <= gg_upper).astype(np.uint8)
+    mask_np = ((image_np >= lower) & (image_np <= upper) | (image_np >= gg_lower) & (image_np <= gg_upper)).astype(np.uint8)
+    # mask_np = (image_np >= gg_lower) & (image_np <= gg_upper).astype(np.uint8)
 
 
     # and with lung seg, vesselness mask, and vessel seg
@@ -66,15 +66,15 @@ for filename in filenames:
     mask_np = (mask_np & ~vessel_seg_np).astype(bool)
 
     # create a backup of the mask in case its deleted by erosion
-    # mask_backup = mask_np.copy()
+    mask_backup = mask_np.copy()
 
-    # # erode and dilate to attempt to remove vessels
-    # if (np.count_nonzero(mask_np) > 4000):
-    #     mask_np = binary_erosion(mask_np, iterations = 1)
-    #     mask_np = remove_small_holes(mask_np.astype(bool),max_size=800)
+    # erode and dilate to attempt to remove vessels
+    if (np.count_nonzero(mask_np) > 4000):
+        mask_np = binary_erosion(mask_np, iterations = 1)
+        mask_np = remove_small_holes(mask_np.astype(bool),max_size=800)
 
-    #     mask_np = binary_dilation(mask_np, iterations = 1)
-    #     # print("blahblah")
+        mask_np = binary_dilation(mask_np, iterations = 1)
+        # print("blahblah")
 
    
     
@@ -91,13 +91,13 @@ for filename in filenames:
     mask_np = remove_small_holes(mask_np.astype(bool),max_size=800)
 
 
-    # # restore the mask if it got deleted in erosion
-    # if (np.count_nonzero(mask_np) == 0):
-    #     mask_np = mask_backup
-    #     # remove small objects 
-    #     mask_np = remove_small_objects(mask_np.astype(bool), max_size=600)
-    #     # remove small holes
-    #     mask_np = remove_small_holes(mask_np.astype(bool),max_size=500)
+    # restore the mask if it got deleted in erosion
+    if (np.count_nonzero(mask_np) == 0):
+        mask_np = mask_backup
+        # remove small objects 
+        mask_np = remove_small_objects(mask_np.astype(bool), max_size=600)
+        # remove small holes
+        mask_np = remove_small_holes(mask_np.astype(bool),max_size=500)
     
     
     # convert back to uint8
